@@ -1,0 +1,27 @@
+From: RidgeKey
+Subject: [PATCH] goodixmoc: scope version response case for C compilers
+
+The case label must be followed by a statement in C99; Apple Clang rejects a
+declaration directly after the label.
+
+--- a/libfprint/drivers/goodixmoc/goodix_proto.c
++++ b/libfprint/drivers/goodixmoc/goodix_proto.c
+@@ -346,12 +346,14 @@
+       break;
+ 
+     case MOC_CMD0_GET_VERSION:
+-      const uint8_t *version_info;
++      {
++        const uint8_t *version_info;
+ 
+-      if (!fpi_byte_reader_get_data (byte_reader, sizeof (gxfp_version_info_t), &version_info))
+-        g_return_val_if_reached (-1);
++        if (!fpi_byte_reader_get_data (byte_reader, sizeof (gxfp_version_info_t), &version_info))
++          g_return_val_if_reached (-1);
+ 
+-      memcpy (&presp->version_info, version_info, sizeof (gxfp_version_info_t));
++        memcpy (&presp->version_info, version_info, sizeof (gxfp_version_info_t));
++      }
+       break;
+ 
+     case MOC_CMD0_CAPTURE_DATA:

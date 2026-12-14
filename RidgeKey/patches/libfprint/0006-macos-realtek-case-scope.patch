@@ -1,0 +1,25 @@
+From: RidgeKey
+Subject: [PATCH] realtek: scope enrollment commit case for C compilers
+
+The case label must be followed by a statement in C99; Apple Clang rejects a
+declaration directly after the label.
+
+--- a/libfprint/drivers/realtek/realtek.c
++++ b/libfprint/drivers/realtek/realtek.c
+@@ -1071,7 +1071,8 @@
+       rtk_sensor_bulk_cmd (self, cmd_buf, NULL, FP_RTK_MSG_NO_STATUS, 0, fp_check_duplicate_cb);
+       break;
+ 
+     case FP_RTK_ENROLL_COMMIT:
++      {
+       gchar *valid_uid = NULL;
+       gint payload_len;
+ 
+@@ -1108,6 +1109,7 @@
+       cmd_buf = (guint8 *) &nor_enroll_commit;
+       rtk_sensor_bulk_cmd (self, cmd_buf, g_steal_pointer (&payload),
+                            FP_RTK_MSG_DEFAULT, 1, fp_enroll_commit_cb);
++      }
+       break;
+ 
+     case FP_RTK_ENROLL_CANCEL_CAPTURE:

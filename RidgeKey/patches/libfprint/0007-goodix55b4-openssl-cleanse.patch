@@ -1,0 +1,32 @@
+From: RidgeKey
+Subject: [PATCH] goodix55b4: use OpenSSL secure cleanup on macOS
+
+explicit_bzero is not declared by the macOS SDK. OpenSSL is already required
+by the driver, and OPENSSL_cleanse provides the same non-optimizable wipe.
+
+--- a/libfprint/drivers/goodix55b4/goodix55b4-secrets.c
++++ b/libfprint/drivers/goodix55b4/goodix55b4-secrets.c
+@@ -8,3 +8,4 @@
+ #include "goodix55b4-secrets.h"
+ 
++#include <openssl/crypto.h>
+ #include <string.h>
+@@ -60,8 +61,8 @@
+   lines = g_strsplit (contents, "\n", 3);
+   if (g_strv_length (lines) < 2 ||
+       !parse_hex_line (lines[0], tmp_psk) ||
+       !parse_hex_line (lines[1], tmp_hash))
+     {
+-      explicit_bzero (tmp_psk, sizeof (tmp_psk));
+-      explicit_bzero (contents, strlen (contents));
++      OPENSSL_cleanse (tmp_psk, sizeof (tmp_psk));
++      OPENSSL_cleanse (contents, strlen (contents));
+       g_set_error (error, G_FILE_ERROR, G_FILE_ERROR_INVAL,
+@@ -72,5 +73,5 @@
+   memcpy (psk, tmp_psk, sizeof (tmp_psk));
+   memcpy (hash, tmp_hash, sizeof (tmp_hash));
+-  explicit_bzero (tmp_psk, sizeof (tmp_psk));
+-  explicit_bzero (contents, strlen (contents));
++  OPENSSL_cleanse (tmp_psk, sizeof (tmp_psk));
++  OPENSSL_cleanse (contents, strlen (contents));
+   return TRUE;
